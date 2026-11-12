@@ -173,8 +173,8 @@ export function StorageIndicator({
 
         <p className="text-[11px] leading-relaxed text-muted-foreground border-t border-line-soft pt-2.5">
           {isText
-            ? "Supabase provides 500 MB database quota for text notes. Deleting text notes frees space instantly."
-            : "Supabase provides 1 GB free bucket storage for uploaded files. Deleting files frees space instantly."}
+            ? "Neon PostgreSQL provides 500 MB database quota for text notes. Deleting text notes frees space instantly."
+            : "Vercel Blob provides 1 GB storage quota for uploaded files. Deleting files frees space instantly."}
         </p>
       </PopoverContent>
     </Popover>
