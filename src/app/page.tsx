@@ -2,6 +2,8 @@
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
+import { Desk } from "@/components/ui/desk"
+import { Icon } from "@/components/ui/icon"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { TextShareContainer } from "@/components/text/text-share-container"
@@ -10,7 +12,6 @@ import { RoomBanner } from "@/components/room/room-banner"
 import { RoomSidebar } from "@/components/room/room-sidebar"
 import { useTextMessages } from "@/hooks/use-text-messages"
 import { useSharedFiles } from "@/hooks/use-shared-files"
-import { FileText, UploadCloud } from "lucide-react"
 
 export default function Home() {
   const { messages } = useTextMessages()
@@ -20,50 +21,54 @@ export default function Home() {
   const fileCount = files.length
 
   return (
-    <div className="flex min-h-screen flex-col bg-background font-sans">
+    <Desk
+      lamp
+      objects={["coffee", "pencil", "clips", "pins"]}
+      className="flex min-h-screen flex-col font-hand"
+    >
       <Header />
 
-      <main className="flex-1 py-6 sm:py-8">
+      <main className="relative z-10 flex-1 py-6 sm:py-8">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
             <aside className="w-full lg:sticky lg:top-20">
               <RoomSidebar />
             </aside>
 
-            <div className="min-w-0 space-y-4">
+            <div className="min-w-0 space-y-5">
               <RoomBanner />
 
-              <Tabs defaultValue="text" className="w-full space-y-6">
-                <div className="flex items-center justify-center border-b pb-4">
-                  <TabsList className="grid w-full grid-cols-2 max-w-2xl">
+              <Tabs defaultValue="text" className="w-full space-y-5">
+                <div className="flex items-center justify-center">
+                  <TabsList className="grid w-full grid-cols-2 max-w-md">
                     <TabsTrigger
                       value="text"
                       className="gap-2 cursor-pointer"
                     >
-                      <FileText className="size-4" />
-                      <span>Text</span>
+                      <Icon name="file-text" size={16} />
+                      <span>Text Notes</span>
                       {textCount > 0 && (
                         <Badge
                           variant="secondary"
-                          className="h-4.5 px-1.5 text-[10px] font-mono"
-                        >
-                          {textCount}
-                        </Badge>
+                          size="sm"
+                          count={textCount}
+                          className="ml-0.5"
+                        />
                       )}
                     </TabsTrigger>
                     <TabsTrigger
                       value="files"
                       className="gap-2 cursor-pointer"
                     >
-                      <UploadCloud className="size-4" />
+                      <Icon name="upload" size={16} />
                       <span>Files</span>
                       {fileCount > 0 && (
                         <Badge
                           variant="secondary"
-                          className="h-4.5 px-1.5 text-[10px] font-mono"
-                        >
-                          {fileCount}
-                        </Badge>
+                          size="sm"
+                          count={fileCount}
+                          className="ml-0.5"
+                        />
                       )}
                     </TabsTrigger>
                   </TabsList>
@@ -83,6 +88,6 @@ export default function Home() {
       </main>
 
       <Footer />
-    </div>
+    </Desk>
   )
 }

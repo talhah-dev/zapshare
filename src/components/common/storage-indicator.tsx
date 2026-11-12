@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef, useState } from "react"
 import {
   Popover,
   PopoverContent,
@@ -7,7 +8,8 @@ import {
 } from "@/components/ui/popover"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
-import { Database, HardDrive, Info } from "lucide-react"
+import { Icon } from "@/components/ui/icon"
+import { Database, HardDrive } from "lucide-react"
 import { formatFileSize } from "@/lib/formatters"
 
 interface StorageIndicatorProps {
@@ -24,6 +26,19 @@ export function StorageIndicator({
   usedBytes,
   itemsCount,
 }: StorageIndicatorProps) {
+  const [open, setOpen] = useState(false)
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleOpenHover = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current)
+    closeTimer.current = setTimeout(() => setOpen(true), 120)
+  }
+
+  const handleCloseHover = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current)
+    closeTimer.current = setTimeout(() => setOpen(false), 180)
+  }
+
   const isText = type === "text"
   const totalBytes = isText ? TEXT_QUOTA_BYTES : FILE_QUOTA_BYTES
   const safeUsedBytes = Math.max(0, usedBytes)
@@ -70,14 +85,14 @@ export function StorageIndicator({
       : "files"
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        openOnHover
-        delay={120}
-        closeDelay={180}
-        className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 hover:bg-muted px-2 py-0.5 text-xs text-muted-foreground transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        type="button"
+        onMouseEnter={handleOpenHover}
+        onMouseLeave={handleCloseHover}
+        className="inline-flex items-center gap-1.5 rounded-full border border-line-soft bg-slip hover:bg-muted px-2.5 py-0.5 text-xs text-muted-foreground transition-colors cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <Info className="size-3 text-primary shrink-0" />
+        <Icon name="info" size={13} className="text-ink-you shrink-0" />
         <span className="font-mono text-[11px] font-medium text-foreground">
           {badgeText}
         </span>
@@ -85,12 +100,18 @@ export function StorageIndicator({
 
       <PopoverContent
         align="end"
-        sideOffset={6}
-        className="w-80 space-y-3.5 p-4"
+        sideOffset={8}
+        stock="slip"
+        pin="sky"
+        onMouseEnter={() => {
+          if (closeTimer.current) clearTimeout(closeTimer.current)
+        }}
+        onMouseLeave={handleCloseHover}
+        className="w-80 space-y-3.5 p-4 pt-5"
       >
-        <div className="flex items-center justify-between gap-2 border-b pb-2.5">
+        <div className="flex items-center justify-between gap-2 border-b border-line-soft pb-2.5">
           <div className="flex items-center gap-2">
-            <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+            <div className="flex size-7 items-center justify-center rounded-sm bg-hi/60 text-ink">
               {isText ? (
                 <Database className="size-4" />
               ) : (
@@ -98,7 +119,7 @@ export function StorageIndicator({
               )}
             </div>
             <div>
-              <h4 className="text-xs font-semibold text-foreground leading-none">
+              <h4 className="font-script text-base font-bold text-foreground leading-none">
                 {isText ? "Database Storage" : "Media Storage"}
               </h4>
               <p className="mt-1 text-[11px] text-muted-foreground leading-none">
@@ -106,27 +127,27 @@ export function StorageIndicator({
               </p>
             </div>
           </div>
-          <Badge variant="outline" className="text-[10px] font-mono h-5">
+          <Badge variant="outline" size="sm" className="font-mono">
             {quotaFormatted} Quota
           </Badge>
         </div>
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground text-[11px]">Used Storage</span>
-            <span className="font-medium text-foreground text-[11px] font-mono">
+            <span className="text-muted-foreground">Used Storage</span>
+            <span className="font-medium text-foreground font-mono">
               {usedPercentText} used
             </span>
           </div>
-          <Progress value={progressBarValue} className="h-2 w-full" />
+          <Progress value={progressBarValue} className="h-2.5 w-full" />
           <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-0.5">
             <span>{usedFormatted} used</span>
-            <span className="font-medium text-foreground">{freeFormatted} free</span>
+            <span className="font-bold text-foreground">{freeFormatted} free</span>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2 pt-1">
-          <div className="rounded-md border bg-muted/30 p-2 text-center">
+          <div className="rounded-sm border border-line-soft bg-paper p-2 text-center">
             <span className="block text-[10px] text-muted-foreground uppercase tracking-wider">
               Used
             </span>
@@ -137,11 +158,11 @@ export function StorageIndicator({
               {itemsCount} {itemsLabel}
             </span>
           </div>
-          <div className="rounded-md border bg-muted/30 p-2 text-center">
+          <div className="rounded-sm border border-line-soft bg-paper p-2 text-center">
             <span className="block text-[10px] text-muted-foreground uppercase tracking-wider">
               Remaining
             </span>
-            <span className="block text-xs font-bold text-primary font-mono mt-0.5">
+            <span className="block text-xs font-bold text-ink-you font-mono mt-0.5">
               {freeFormatted}
             </span>
             <span className="block text-[10px] text-muted-foreground mt-0.5">
@@ -150,7 +171,7 @@ export function StorageIndicator({
           </div>
         </div>
 
-        <p className="text-[11px] leading-relaxed text-muted-foreground border-t pt-2.5">
+        <p className="text-[11px] leading-relaxed text-muted-foreground border-t border-line-soft pt-2.5">
           {isText
             ? "Supabase provides 500 MB database quota for text notes. Deleting text notes frees space instantly."
             : "Supabase provides 1 GB free bucket storage for uploaded files. Deleting files frees space instantly."}

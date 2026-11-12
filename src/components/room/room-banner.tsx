@@ -2,8 +2,10 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Paper } from "@/components/ui/paper"
+import { Stamp } from "@/components/ui/stamp"
+import { Icon } from "@/components/ui/icon"
 import { useRoom } from "@/components/providers/room-provider"
-import { Lock, Share2, Check, LogOut } from "lucide-react"
 import { toast } from "sonner"
 
 export function RoomBanner() {
@@ -27,48 +29,64 @@ export function RoomBanner() {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-primary shadow-2xs">
-      <div className="flex items-center gap-2">
-        <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary/10">
-          <Lock className="size-3.5 text-primary" />
+    <Paper
+      stock="sticky-blue"
+      tape="both"
+      tilt={-0.3}
+      shadow="sticky"
+      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-foreground"
+    >
+      <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-paper/70 text-ink-you">
+          <Icon name="lock" size={15} />
         </div>
-        <div>
-          <span className="font-semibold">Private Room:</span>{" "}
-          <span className="font-mono font-bold uppercase tracking-wide">
+        <div className="min-w-0">
+          <span className="font-bold">Private Room:</span>{" "}
+          <span className="font-mono text-xs font-semibold uppercase tracking-wide text-ink-you">
             #{roomCode}
           </span>
-          <span className="hidden sm:inline text-muted-foreground ml-1.5">
+          <span className="hidden sm:inline text-xs text-ink-soft ml-1.5">
             — Only people with this code or link can see these items.
           </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 ml-auto">
+      <div className="flex items-center gap-2 ml-auto">
+        <Stamp
+          text="PRIVATE"
+          shape="rect"
+          ink="ink-you"
+          w={68}
+          h={26}
+          tilt={-4}
+          className="hidden md:block shrink-0"
+        />
+
         <Button
           variant="outline"
-          size="sm"
+          size="xs"
           onClick={handleCopyLink}
-          className="h-7 px-2.5 text-xs gap-1"
+          className="h-7 px-2.5 gap-1.5 cursor-pointer"
         >
           {copied ? (
-            <Check className="size-3 text-emerald-500" />
+            <Icon name="check" size={13} className="text-green" />
           ) : (
-            <Share2 className="size-3" />
+            <Icon name="share" size={13} />
           )}
           <span>Copy Invite Link</span>
         </Button>
 
         <Button
           variant="ghost"
-          size="sm"
+          size="xs"
           onClick={leaveRoom}
-          className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+          className="h-7 px-2 text-ink-soft hover:text-foreground cursor-pointer"
           title="Return to Public Space"
         >
-          <LogOut className="size-3 mr-1" />
+          <Icon name="log-out" size={13} />
           <span>Exit</span>
         </Button>
       </div>
-    </div>
+    </Paper>
   )
 }

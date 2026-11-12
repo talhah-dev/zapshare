@@ -9,8 +9,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Paper } from "@/components/ui/paper"
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty"
+import { Icon } from "@/components/ui/icon"
 import { StorageIndicator } from "@/components/common/storage-indicator"
-import { FolderArchive, Search, Trash2 } from "lucide-react"
 
 interface FileListProps {
   files: SharedFileItem[]
@@ -39,15 +41,13 @@ export function FileList({
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-sm font-semibold tracking-tight text-foreground">
+          <h2 className="font-script text-xl font-bold tracking-tight text-foreground">
             Shared Files
           </h2>
           {isLoading ? (
-            <Skeleton className="h-5 w-6 rounded-full" />
+            <Skeleton className="h-5 w-7 rounded-full" />
           ) : (
-            <Badge variant="secondary" className="h-5 px-1.5 text-xs font-mono">
-              {files.length}
-            </Badge>
+            <Badge variant="secondary" size="sm" count={files.length} />
           )}
           <StorageIndicator
             type="files"
@@ -60,7 +60,11 @@ export function FileList({
           <div className="flex items-center gap-2">
             {files.length > 2 && (
               <div className="relative w-40 sm:w-48">
-                <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Icon
+                  name="search"
+                  size={14}
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground z-10"
+                />
                 <Input
                   type="text"
                   placeholder="Filter files..."
@@ -75,10 +79,10 @@ export function FileList({
               variant="ghost"
               size="sm"
               onClick={() => setIsClearAllOpen(true)}
-              className="h-8 px-2 text-xs text-muted-foreground hover:text-destructive"
+              className="h-8 px-2.5 text-xs text-muted-foreground hover:text-destructive cursor-pointer"
             >
-              <Trash2 className="size-3.5 mr-1" />
-              Clear All
+              <Icon name="trash" size={14} />
+              <span>Clear All</span>
             </Button>
           </div>
         )}
@@ -87,21 +91,23 @@ export function FileList({
       {isLoading ? (
         <FileListSkeleton />
       ) : files.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-8 text-center bg-card">
-          <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground mb-3">
-            <FolderArchive className="size-5" />
-          </div>
-          <h3 className="text-sm font-medium text-foreground">No files uploaded yet</h3>
-          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-            Drop images, PDFs, archives, or any files into the upload box above to share them instantly with anyone.
-          </p>
-        </div>
+        <Paper stock="slip" tilt={false} shadow="slip" className="p-2">
+          <Empty className="border py-8 md:py-10">
+            <EmptyHeader>
+              <EmptyMedia pose="sketch" size={84} />
+              <EmptyTitle>No files uploaded yet</EmptyTitle>
+              <EmptyDescription>
+                Drop images, PDFs, archives, or any files into the dropzone above to share them instantly with anyone.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </Paper>
       ) : filteredFiles.length === 0 ? (
-        <div className="rounded-lg border p-6 text-center text-xs text-muted-foreground">
+        <Paper stock="slip" tilt={false} shadow="slip" className="p-6 text-center text-sm text-muted-foreground">
           No files match &ldquo;{searchQuery}&rdquo;.
-        </div>
+        </Paper>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3.5 sm:grid-cols-2">
           {filteredFiles.map((file) => (
             <FileCard
               key={file.id}

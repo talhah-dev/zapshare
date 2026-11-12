@@ -3,6 +3,7 @@
 import { useState } from "react"
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -11,19 +12,10 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { Paper } from "@/components/ui/paper"
+import { Icon } from "@/components/ui/icon"
 import { useRoom } from "@/components/providers/room-provider"
-import {
-  Globe,
-  Lock,
-  Copy,
-  Check,
-  Share2,
-  Sparkles,
-  ArrowRight,
-  LogOut,
-  Hash,
-  Trash2,
-} from "lucide-react"
+import { Hash } from "lucide-react"
 import { toast } from "sonner"
 
 interface RoomDialogProps {
@@ -97,14 +89,14 @@ export function RoomDialog({ open, onOpenChange }: RoomDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent stock="index-card" rules="index" tape="corner" className="max-w-md">
         <DialogHeader>
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              {isPrivate ? <Lock className="size-4" /> : <Globe className="size-4" />}
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 items-center justify-center rounded-sm bg-hi/60 text-ink">
+              {isPrivate ? <Icon name="lock" size={18} /> : <Icon name="globe" size={18} />}
             </div>
             <div>
-              <DialogTitle className="text-base">Private Room Codes</DialogTitle>
+              <DialogTitle>Private Room Codes</DialogTitle>
               <DialogDescription className="text-xs">
                 Isolate your shared notes and files into a private, temporary space.
               </DialogDescription>
@@ -112,20 +104,20 @@ export function RoomDialog({ open, onOpenChange }: RoomDialogProps) {
           </div>
         </DialogHeader>
 
-        <div className="space-y-4 pt-2">
-          <div className="rounded-lg border bg-muted/40 p-3.5 space-y-2.5">
+        <DialogBody className="space-y-4 pt-1">
+          <Paper stock="slip" tilt={false} shadow="slip" className="p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-xs font-bold text-ink-soft">
                 Current Location
               </span>
               {isPrivate ? (
-                <Badge variant="default" className="text-[10px] gap-1 font-mono uppercase">
-                  <Lock className="size-2.5" />
+                <Badge variant="default" size="sm" className="gap-1 font-mono uppercase">
+                  <Icon name="lock" size={11} />
                   Private Room
                 </Badge>
               ) : (
-                <Badge variant="secondary" className="text-[10px] gap-1">
-                  <Globe className="size-2.5" />
+                <Badge variant="secondary" size="sm" className="gap-1">
+                  <Icon name="globe" size={11} />
                   Public Space
                 </Badge>
               )}
@@ -133,40 +125,40 @@ export function RoomDialog({ open, onOpenChange }: RoomDialogProps) {
 
             {isPrivate ? (
               <div className="space-y-2">
-                <div className="flex items-center justify-between rounded-md border bg-background px-3 py-2">
-                  <div className="font-mono text-base font-bold tracking-wider text-primary uppercase">
+                <div className="flex items-center justify-between rounded-sm border border-line-soft bg-paper px-3 py-2">
+                  <div className="font-mono text-base font-bold tracking-wider text-ink-you uppercase">
                     #{roomCode}
                   </div>
                   <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
-                      size="sm"
+                      size="xs"
                       onClick={handleCopyCode}
-                      className="h-7 px-2 text-xs gap-1"
+                      className="h-7 px-2 gap-1 cursor-pointer"
                     >
                       {copiedCode ? (
-                        <Check className="size-3 text-emerald-500" />
+                        <Icon name="check" size={13} className="text-green" />
                       ) : (
-                        <Copy className="size-3" />
+                        <Icon name="copy" size={13} />
                       )}
                       <span>Copy Code</span>
                     </Button>
                     <Button
                       variant="outline"
-                      size="sm"
+                      size="xs"
                       onClick={handleCopyLink}
-                      className="h-7 px-2 text-xs gap-1"
+                      className="h-7 px-2 gap-1 cursor-pointer"
                     >
                       {copiedLink ? (
-                        <Check className="size-3 text-emerald-500" />
+                        <Icon name="check" size={13} className="text-green" />
                       ) : (
-                        <Share2 className="size-3" />
+                        <Icon name="share" size={13} />
                       )}
                       <span>Copy Link</span>
                     </Button>
                   </div>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Anyone with this 6-digit code or link can see and share files in this room.
                 </p>
               </div>
@@ -175,11 +167,11 @@ export function RoomDialog({ open, onOpenChange }: RoomDialogProps) {
                 You are currently in the <strong>Public Space</strong>. Any text or files you share are visible to anyone visiting ZapShare without a room code.
               </p>
             )}
-          </div>
+          </Paper>
 
           {savedRooms.length > 0 && (
             <div className="space-y-1.5">
-              <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+              <span className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
                 Saved Rooms
               </span>
               <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
@@ -188,10 +180,10 @@ export function RoomDialog({ open, onOpenChange }: RoomDialogProps) {
                   return (
                     <div
                       key={code}
-                      className={`flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition-colors ${
+                      className={`flex items-center gap-1 rounded-sm border px-2 py-1 text-xs transition-colors ${
                         isActive
-                          ? "border-primary bg-primary/10 text-primary font-semibold"
-                          : "border-border hover:bg-muted text-muted-foreground"
+                          ? "border-ink-you bg-sticky-blue/60 text-ink font-bold"
+                          : "border-line-soft bg-slip hover:bg-muted text-muted-foreground"
                       }`}
                     >
                       <button
@@ -211,7 +203,7 @@ export function RoomDialog({ open, onOpenChange }: RoomDialogProps) {
                         className="text-muted-foreground hover:text-destructive p-0.5 cursor-pointer"
                         title="Remove"
                       >
-                        <Trash2 className="size-2.5" />
+                        <Icon name="trash" size={11} />
                       </button>
                     </div>
                   )
@@ -221,7 +213,7 @@ export function RoomDialog({ open, onOpenChange }: RoomDialogProps) {
           )}
 
           <form onSubmit={handleJoin} className="space-y-2">
-            <label className="text-xs font-medium text-foreground">
+            <label className="text-xs font-bold text-foreground block">
               Enter Room Code to Join
             </label>
             <div className="flex gap-2">
@@ -232,22 +224,22 @@ export function RoomDialog({ open, onOpenChange }: RoomDialogProps) {
                 onChange={(e) => setInputCode(e.target.value)}
                 className="h-9 text-xs font-mono"
               />
-              <Button type="submit" size="sm" className="h-9 text-xs gap-1.5 shrink-0">
+              <Button type="submit" size="sm" className="h-9 gap-1.5 shrink-0 cursor-pointer">
                 <span>Join</span>
-                <ArrowRight className="size-3.5" />
+                <Icon name="arrow-right" size={14} />
               </Button>
             </div>
           </form>
 
-          <div className="flex flex-col gap-2 pt-1 border-t">
+          <div className="flex flex-col gap-2 pt-2 border-t border-line-soft">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={handleCreateRandom}
-              className="w-full text-xs gap-1.5 border-dashed hover:border-primary hover:bg-primary/5 cursor-pointer"
+              className="w-full gap-1.5 cursor-pointer"
             >
-              <Sparkles className="size-3.5 text-primary" />
+              <Icon name="sparkles" size={15} className="text-marker" />
               <span>Generate 6-Digit Private Room</span>
             </Button>
 
@@ -257,14 +249,14 @@ export function RoomDialog({ open, onOpenChange }: RoomDialogProps) {
                 variant="ghost"
                 size="sm"
                 onClick={handleLeave}
-                className="w-full text-xs gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="w-full gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
               >
-                <LogOut className="size-3.5" />
-                <span>Leave Room & Return to Public Space</span>
+                <Icon name="log-out" size={14} />
+                <span>Leave Room &amp; Return to Public Space</span>
               </Button>
             )}
           </div>
-        </div>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   )

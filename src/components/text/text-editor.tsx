@@ -1,10 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent } from "@/components/ui/card"
+import { Paper } from "@/components/ui/paper"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
-import { Send, Clipboard, Trash2 } from "lucide-react"
+import { Icon } from "@/components/ui/icon"
+import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import { Underline } from "@/components/ui/underline"
 import { toast } from "sonner"
 
 interface TextEditorProps {
@@ -63,72 +65,97 @@ export function TextEditor({ onSaveText }: TextEditorProps) {
   }
 
   return (
-    <Card className="border shadow-xs">
-      <CardContent className="space-y-3">
-        <div className="relative">
-          <Textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Type or paste text to share (notes, links, passwords, code)..."
-            rows={5}
-            className="resize-y min-h-[50vh] text-sm leading-relaxed"
-          />
+    <Paper
+      stock="paper"
+      rules="ruled"
+      tape="top"
+      tilt={false}
+      shadow="paper"
+      className="p-5 pt-7 sm:p-6 sm:pt-8 space-y-4"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Icon name="pencil" size={18} className="text-ink-you" />
+          <h2 className="font-script text-xl font-bold text-foreground">
+            <Underline kind="single" tone="blue">
+              Write a Quick Note
+            </Underline>
+          </h2>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 ">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span>
-              {charCount} {charCount === 1 ? "char" : "chars"}
-            </span>
-            <span>•</span>
-            <span>
-              {wordCount} {wordCount === 1 ? "word" : "words"}
-            </span>
-            <span className="hidden sm:inline">•</span>
-            <span className="hidden sm:inline text-[11px] opacity-75">
-              Press Ctrl+Enter to share
-            </span>
-          </div>
+        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span>Press</span>
+          <KbdGroup>
+            <Kbd>Ctrl</Kbd>
+            <span>+</span>
+            <Kbd>Enter</Kbd>
+          </KbdGroup>
+          <span>to share</span>
+        </span>
+      </div>
 
-          <div className="flex items-center gap-2">
-            {content && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleClear}
-                className="h-8 px-2.5 text-xs text-muted-foreground hover:text-destructive"
-              >
-                <Trash2 className="size-3.5 mr-1" />
-                Clear
-              </Button>
-            )}
+      <div className="relative">
+        <Textarea
+          ruled
+          autoGrow={false}
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Type or paste text to share (notes, links, passwords, code)..."
+          rows={10}
+          className="min-h-[34vh] text-base leading-7 bg-slip/60"
+        />
+      </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handlePaste}
-              disabled={isPasting}
-              className="h-8 px-2.5 text-xs"
-            >
-              <Clipboard className="size-3.5 mr-1" />
-              Paste
-            </Button>
-
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleSave}
-              disabled={!content.trim()}
-              className="h-8 px-3 text-xs gap-1.5"
-            >
-              <Send className="size-3.5" />
-              <span>Share Text</span>
-            </Button>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground ll-num">
+          <span>
+            {charCount} {charCount === 1 ? "char" : "chars"}
+          </span>
+          <span>•</span>
+          <span>
+            {wordCount} {wordCount === 1 ? "word" : "words"}
+          </span>
         </div>
-      </CardContent>
-    </Card>
+
+        <div className="flex items-center gap-2">
+          {content && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleClear}
+              className="text-muted-foreground hover:text-destructive cursor-pointer"
+            >
+              <Icon name="trash" size={14} />
+              <span>Clear</span>
+            </Button>
+          )}
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handlePaste}
+            disabled={isPasting}
+            className="cursor-pointer"
+          >
+            <Icon name="clipboard" size={14} />
+            <span>Paste</span>
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleSave}
+            disabled={!content.trim()}
+            className="gap-1.5 cursor-pointer"
+          >
+            <Icon name="send" size={14} />
+            <span>Share Text</span>
+          </Button>
+        </div>
+      </div>
+    </Paper>
   )
 }
