@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Icon } from "@/components/ui/icon"
 import { useTimeAgo } from "@/hooks/use-time-ago"
+import { getFileTypeConfig } from "@/lib/file-type-visual"
 import { toast } from "sonner"
 
 interface FileCardProps {
@@ -17,26 +18,19 @@ interface FileCardProps {
 
 export function FileCard({ file, onDelete }: FileCardProps) {
   const [copied, setCopied] = useState(false)
+  const [imageError, setImageError] = useState(false)
   const timeAgo = useTimeAgo(file.createdAt)
 
-  const getCategoryIcon = () => {
-    switch (file.category) {
-      case "image":
-        return <Icon name="image" size={22} className="text-ink-you" />
-      case "document":
-        return <Icon name="file-text" size={22} className="text-marker" />
-      case "archive":
-        return <Icon name="archive" size={22} className="text-ink-you" />
-      case "video":
-        return <Icon name="film" size={22} className="text-red" />
-      case "audio":
-        return <Icon name="music" size={22} className="text-grape" />
-      case "code":
-        return <Icon name="file-code" size={22} className="text-green" />
-      default:
-        return <Icon name="file" size={22} className="text-ink-soft" />
-    }
-  }
+  const isImageFile =
+    file.category === "image" ||
+    file.type?.startsWith("image/") ||
+    /\.(jpg|jpeg|png|gif|webp|bmp|ico|svg|avif)$/i.test(file.name)
+
+  const canShowImageThumbnail =
+    isImageFile && !imageError && Boolean(file.previewUrl || file.publicUrl)
+
+  const fileConfig = getFileTypeConfig(file.name, file.type)
+  const TypeIcon = fileConfig.icon
 
   const handleDownload = () => {
     let url = file.publicUrl || file.previewUrl
@@ -85,22 +79,30 @@ export function FileCard({ file, onDelete }: FileCardProps) {
     >
       <div className="flex items-start gap-3.5">
         <div
-          className={`relative flex size-13 shrink-0 items-center justify-center overflow-hidden ${
-            imageSrc
+          className={`relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md transition-transform group-hover:scale-[1.02] ${
+            canShowImageThumbnail
               ? "-rotate-2 border-2 border-photo bg-photo shadow-xs"
-              : "rounded-sm border border-line-soft bg-slip"
+              : `border ${fileConfig.borderClass} ${fileConfig.bgClass}`
           }`}
         >
-          {imageSrc ? (
+          {canShowImageThumbnail && imageSrc ? (
             <Image
               src={imageSrc}
               alt={file.name}
               fill
               unoptimized
+              onError={() => setImageError(true)}
               className="object-cover"
             />
           ) : (
-            getCategoryIcon()
+            <div className="flex flex-col items-center justify-center gap-0.5 select-none">
+              <TypeIcon size={24} className={fileConfig.colorClass} />
+              <span
+                className={`text-[9px] font-extrabold tracking-wider leading-none font-mono ${fileConfig.colorClass}`}
+              >
+                {fileConfig.badge}
+              </span>
+            </div>
           )}
         </div>
 
