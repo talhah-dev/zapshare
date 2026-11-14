@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Underline } from "@/components/ui/underline"
+import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
 interface TextEditorProps {
@@ -16,22 +17,29 @@ interface TextEditorProps {
 export function TextEditor({ onSaveText }: TextEditorProps) {
   const [content, setContent] = useState("")
   const [isPasting, setIsPasting] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const charCount = content.length
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0
 
   const handleSave = async () => {
+    if (isSubmitting) return
+
     if (!content.trim()) {
       toast.error("Please enter some text to share")
       return
     }
 
     try {
+      setIsSubmitting(true)
       await onSaveText(content.trim())
       setContent("")
       toast.success("Text snippet saved successfully")
     } catch {
+      // Error handled by query/mutation toasts
       return
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -53,14 +61,16 @@ export function TextEditor({ onSaveText }: TextEditorProps) {
   }
 
   const handleClear = () => {
-    if (!content) return
+    if (!content || isSubmitting) return
     setContent("")
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    // Send on Enter (plain Enter or Ctrl/Cmd + Enter)
+    // Hold Shift + Enter to create a new line
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault()
-      handleSave()
+      void handleSave()
     }
   }
 
@@ -83,15 +93,24 @@ export function TextEditor({ onSaveText }: TextEditorProps) {
           </h2>
         </div>
 
-        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span>Press</span>
-          <KbdGroup>
-            <Kbd>Ctrl</Kbd>
-            <span>+</span>
-            <Kbd>Enter</Kbd>
-          </KbdGroup>
-          <span>to share</span>
-        </span>
+        <div className="hidden sm:inline-flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
+            <span>Press</span>
+            <KbdGroup>
+              <Kbd>Enter</Kbd>
+            </KbdGroup>
+            <span>to send</span>
+          </span>
+          <span>•</span>
+          <span className="inline-flex items-center gap-1 text-[11px] opacity-80">
+            <KbdGroup>
+              <Kbd>Shift</Kbd>
+              <span>+</span>
+              <Kbd>Enter</Kbd>
+            </KbdGroup>
+            <span>for new line</span>
+          </span>
+        </div>
       </div>
 
       <div className="relative">
@@ -101,9 +120,10 @@ export function TextEditor({ onSaveText }: TextEditorProps) {
           value={content}
           onChange={(e) => setContent(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Type or paste text to share (notes, links, passwords, code)..."
+          disabled={isSubmitting}
+          placeholder="Type or paste text to share (press Enter to send, Shift+Enter for new line)..."
           rows={10}
-          className="min-h-[34vh] text-base leading-7 bg-slip/60"
+          className="min-h-[34vh] text-base leading-7 bg-slip/60 disabled:opacity-60"
         />
       </div>
 
@@ -125,6 +145,7 @@ export function TextEditor({ onSaveText }: TextEditorProps) {
               variant="ghost"
               size="sm"
               onClick={handleClear}
+              disabled={isSubmitting}
               className="text-muted-foreground hover:text-destructive cursor-pointer"
             >
               <Icon name="trash" size={14} />
@@ -137,22 +158,31 @@ export function TextEditor({ onSaveText }: TextEditorProps) {
             variant="outline"
             size="sm"
             onClick={handlePaste}
-            disabled={isPasting}
+            disabled={isPasting || isSubmitting}
             className="cursor-pointer"
           >
             <Icon name="clipboard" size={14} />
-            <span>Paste</span>
+            <span>{isPasting ? "Pasting..." : "Paste"}</span>
           </Button>
 
           <Button
             type="button"
             size="sm"
             onClick={handleSave}
-            disabled={!content.trim()}
-            className="gap-1.5 cursor-pointer"
+            disabled={!content.trim() || isSubmitting}
+            className="gap-1.5 cursor-pointer min-w-[105px]"
           >
-            <Icon name="send" size={14} />
-            <span>Share Text</span>
+            {isSubmitting ? (
+              <>
+                <Loader2 size={14} className="animate-spin" />
+                <span>Sending...</span>
+              </>
+            ) : (
+              <>
+                <Icon name="send" size={14} />
+                <span>Share Text</span>
+              </>
+            )}
           </Button>
         </div>
       </div>
