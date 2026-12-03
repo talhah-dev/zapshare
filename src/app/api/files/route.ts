@@ -51,6 +51,62 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const contentType = request.headers.get("content-type") || "";
+
+    // Direct client-upload metadata registration (supports 100 MB+ / multi-GB files)
+    if (contentType.includes("application/json")) {
+      const body = (await request.json()) as {
+        name?: unknown;
+        size?: unknown;
+        type?: unknown;
+        storagePath?: unknown;
+        publicUrl?: unknown;
+        roomCode?: unknown;
+      };
+
+      if (
+        typeof body.name !== "string" ||
+        typeof body.size !== "number" ||
+        typeof body.storagePath !== "string" ||
+        typeof body.publicUrl !== "string"
+      ) {
+        return NextResponse.json(
+          { error: "Invalid file metadata payload." },
+          { status: 400 }
+        );
+      }
+
+      const fileType =
+        typeof body.type === "string" && body.type
+          ? body.type
+          : "application/octet-stream";
+      const roomCode = normalizeRoomCode(
+        typeof body.roomCode === "string" ? body.roomCode : undefined
+      );
+      const category = detectFileCategory(body.name, fileType);
+      const formattedSize = formatFileSize(body.size);
+
+      const [inserted] = await db
+        .insert(sharedFiles)
+        .values({
+          name: body.name,
+          size: body.size,
+          formattedSize,
+          type: fileType,
+          category,
+          storagePath: body.storagePath,
+          publicUrl: body.publicUrl,
+          roomCode,
+        })
+        .returning();
+
+      return NextResponse.json(
+        { file: toSharedFileItem(inserted) },
+        { status: 201 }
+      );
+    }
+
+    // Legacy multipart form-data fallback for small server-proxied uploads
     const token = process.env.BLOB_READ_WRITE_TOKEN;
     if (!token) {
       return NextResponse.json(
@@ -143,4 +199,3 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
-

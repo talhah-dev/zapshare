@@ -42,7 +42,10 @@ export function FileDropzone({ onFilesUploaded }: FileDropzoneProps) {
 
         for (let i = 0; i < filesArray.length; i++) {
           const file = filesArray[i]
-          const uploaded = await uploadFileToStorage(file, roomCode)
+          const uploaded = await uploadFileToStorage(file, roomCode, (filePercent) => {
+            const overall = Math.round(((i + filePercent / 100) / filesArray.length) * 100)
+            setUploadProgress(Math.max(1, overall))
+          })
           uploadedResults.push(uploaded)
           const progressPercentage = Math.round(((i + 1) / filesArray.length) * 100)
           setUploadProgress(progressPercentage)

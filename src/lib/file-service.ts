@@ -1,9 +1,12 @@
+import { upload } from "@vercel/blob/client";
 import { SharedFileItem } from "@/types/share";
 
 export interface FetchSharedFilesResult {
   files: SharedFileItem[];
   error?: string;
 }
+
+const MULTIPART_THRESHOLD_BYTES = 5 * 1024 * 1024; // 5 MB
 
 async function parseErrorMessage(response: Response, fallback: string): Promise<string> {
   try {
@@ -40,20 +43,40 @@ export async function getSharedFiles(
 
 export async function uploadFileToStorage(
   file: File,
-  roomCode: string = "public"
+  roomCode: string = "public",
+  onProgress?: (percentage: number) => void
 ): Promise<SharedFileItem> {
   const normalized = roomCode.trim().toLowerCase() || "public";
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("roomCode", normalized);
+  const sanitizedName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const blobPath = `airforshare/${normalized}/${Date.now()}-${sanitizedName}`;
+
+  // Upload directly from browser to Vercel Blob (bypasses 4.5 MB serverless body limit;
+  // automatically uses multipart chunked upload for large files like 100 MB+)
+  const blob = await upload(blobPath, file, {
+    access: "public",
+    handleUploadUrl: "/api/files/upload",
+    contentType: file.type || "application/octet-stream",
+    multipart: file.size > MULTIPART_THRESHOLD_BYTES,
+    onUploadProgress: (progress) => {
+      onProgress?.(progress.percentage);
+    },
+  });
 
   const response = await fetch("/api/files", {
     method: "POST",
-    body: formData,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: file.name,
+      size: file.size,
+      type: file.type || "application/octet-stream",
+      storagePath: blob.pathname,
+      publicUrl: blob.url,
+      roomCode: normalized,
+    }),
   });
 
   if (!response.ok) {
-    throw new Error(await parseErrorMessage(response, "Failed to upload file."));
+    throw new Error(await parseErrorMessage(response, "Failed to save file metadata."));
   }
 
   const data = (await response.json()) as { file: SharedFileItem };
