@@ -31,19 +31,6 @@ export function TextCard({ item, onDelete, onTogglePin }: TextCardProps) {
     }
   }
 
-  const handleDownloadTxt = () => {
-    const blob = new Blob([item.content], { type: "text/plain;charset=utf-8" })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.href = url
-    link.download = `shared-note-${item.id}.txt`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
-    toast.info("Downloaded as .txt")
-  }
-
   const isUrl = /^https?:\/\/[^\s]+$/.test(item.content.trim())
 
   return (
@@ -91,11 +78,14 @@ export function TextCard({ item, onDelete, onTogglePin }: TextCardProps) {
           <Button
             variant="ghost"
             size="icon-xs"
-            onClick={handleDownloadTxt}
-            className="size-7 text-muted-foreground hover:text-foreground cursor-pointer"
-            title="Download as text file"
+            onClick={handleCopy}
+            className={`size-7 cursor-pointer ${
+              copied ? "text-green" : "text-muted-foreground hover:text-foreground"
+            }`}
+            title={copied ? "Copied!" : "Copy text"}
+            aria-label={copied ? "Copied" : "Copy text"}
           >
-            <Icon name="download" size={14} />
+            <Icon name={copied ? "check" : "copy"} size={14} />
           </Button>
 
           <Button
@@ -114,8 +104,8 @@ export function TextCard({ item, onDelete, onTogglePin }: TextCardProps) {
         {item.content}
       </div>
 
-      <div className="flex items-center justify-between pt-0.5">
-        {isUrl ? (
+      {isUrl ? (
+        <div className="flex items-center justify-between pt-0.5">
           <a
             href={item.content.trim()}
             target="_blank"
@@ -125,31 +115,17 @@ export function TextCard({ item, onDelete, onTogglePin }: TextCardProps) {
             <Icon name="external-link" size={13} />
             Open Link
           </a>
-        ) : (
           <span className="text-xs text-muted-foreground ll-num">
             {item.wordCount} {item.wordCount === 1 ? "word" : "words"}
           </span>
-        )}
-
-        <Button
-          size="sm"
-          variant={copied ? "default" : "secondary"}
-          onClick={handleCopy}
-          className="h-8 px-3 gap-1.5 cursor-pointer"
-        >
-          {copied ? (
-            <>
-              <Icon name="check" size={14} />
-              <span>Copied!</span>
-            </>
-          ) : (
-            <>
-              <Icon name="copy" size={14} />
-              <span>Copy Text</span>
-            </>
-          )}
-        </Button>
-      </div>
+        </div>
+      ) : (
+        <div className="flex items-center pt-0.5">
+          <span className="text-xs text-muted-foreground ll-num">
+            {item.wordCount} {item.wordCount === 1 ? "word" : "words"}
+          </span>
+        </div>
+      )}
     </Paper>
   )
 }

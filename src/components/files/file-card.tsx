@@ -16,8 +16,35 @@ interface FileCardProps {
   onDelete: (id: string, storagePath?: string) => void
 }
 
+async function imageBlobToPng(blob: Blob): Promise<Blob> {
+  if (blob.type === "image/png") {
+    return blob
+  }
+
+  const bitmap = await createImageBitmap(blob)
+  try {
+    const canvas = document.createElement("canvas")
+    canvas.width = bitmap.width
+    canvas.height = bitmap.height
+    const ctx = canvas.getContext("2d")
+    if (!ctx) {
+      throw new Error("Canvas context unavailable")
+    }
+    ctx.drawImage(bitmap, 0, 0)
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((pngBlob) => {
+        if (pngBlob) resolve(pngBlob)
+        else reject(new Error("Failed to encode PNG"))
+      }, "image/png")
+    })
+  } finally {
+    bitmap.close()
+  }
+}
+
 export function FileCard({ file, onDelete }: FileCardProps) {
   const [copied, setCopied] = useState(false)
+  const [isCopying, setIsCopying] = useState(false)
   const [imageError, setImageError] = useState(false)
   const timeAgo = useTimeAgo(file.createdAt)
 
@@ -48,15 +75,59 @@ export function FileCard({ file, onDelete }: FileCardProps) {
 
     const a = document.createElement("a")
     a.href = url
+    a.target = "_blank"
+    a.rel = "noopener noreferrer"
     a.download = file.name
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
 
-    toast.success(`Downloading "${file.name}"`)
+    toast.success(`Opening "${file.name}"`)
   }
 
-  const handleCopyFileName = async () => {
+  const handleCopy = async () => {
+    const src = file.previewUrl || file.publicUrl
+
+    if (isImageFile && (src || file.blob)) {
+      if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
+        toast.error("Image clipboard copy is not supported in this browser")
+        return
+      }
+
+      setIsCopying(true)
+      try {
+        let rawBlob: Blob
+        if (file.blob) {
+          rawBlob = file.blob
+        } else if (src) {
+          const res = await fetch(src, { mode: "cors" })
+          if (!res.ok) throw new Error("Failed to fetch image")
+          rawBlob = await res.blob()
+        } else {
+          throw new Error("No image source available")
+        }
+        const pngBlob = await imageBlobToPng(rawBlob)
+        await navigator.clipboard.write([
+          new ClipboardItem({ "image/png": pngBlob }),
+        ])
+        setCopied(true)
+        toast.success(`Copied "${file.name}" image — paste it anywhere`)
+        setTimeout(() => setCopied(false), 2000)
+      } catch {
+        try {
+          await navigator.clipboard.writeText(src || file.name)
+          setCopied(true)
+          toast.info("Copied image link to clipboard")
+          setTimeout(() => setCopied(false), 2000)
+        } catch {
+          toast.error("Failed to copy image")
+        }
+      } finally {
+        setIsCopying(false)
+      }
+      return
+    }
+
     try {
       await navigator.clipboard.writeText(file.name)
       setCopied(true)
@@ -134,7 +205,8 @@ export function FileCard({ file, onDelete }: FileCardProps) {
         <Button
           variant="ghost"
           size="xs"
-          onClick={handleCopyFileName}
+          onClick={handleCopy}
+          disabled={isCopying}
           className="h-7 px-2 text-muted-foreground hover:text-foreground cursor-pointer"
         >
           {copied ? (
@@ -142,10 +214,15 @@ export function FileCard({ file, onDelete }: FileCardProps) {
               <Icon name="check" size={13} className="text-green" />
               <span>Copied</span>
             </>
+          ) : isCopying ? (
+            <>
+              <Icon name="copy" size={13} />
+              <span>Copying...</span>
+            </>
           ) : (
             <>
               <Icon name="copy" size={13} />
-              <span>Copy Name</span>
+              <span>{isImageFile ? "Copy Image" : "Copy Name"}</span>
             </>
           )}
         </Button>
