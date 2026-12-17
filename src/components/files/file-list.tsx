@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { SharedFileItem } from "@/types/share"
 import { FileCard } from "@/components/files/file-card"
 import { FileListSkeleton } from "@/components/skeletons/file-list-skeleton"
@@ -31,11 +31,16 @@ export function FileList({
   const [fileToDelete, setFileToDelete] = useState<SharedFileItem | null>(null)
   const [isClearAllOpen, setIsClearAllOpen] = useState(false)
 
-  const totalBytes = files.reduce((acc, f) => acc + (f.size || 0), 0)
-
-  const filteredFiles = files.filter((file) =>
-    file.name.toLowerCase().includes(searchQuery.toLowerCase())
+  const totalBytes = useMemo(
+    () => files.reduce((acc, f) => acc + (f.size || 0), 0),
+    [files]
   )
+
+  const filteredFiles = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return files
+    return files.filter((file) => file.name.toLowerCase().includes(q))
+  }, [files, searchQuery])
 
   return (
     <div className="space-y-4">

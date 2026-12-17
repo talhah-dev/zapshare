@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { TextMessageItem } from "@/types/share"
 import { TextCard } from "@/components/text/text-card"
 import { TextListSkeleton } from "@/components/skeletons/text-list-skeleton"
@@ -21,6 +21,8 @@ interface TextListProps {
   onTogglePin?: (id: string) => void
 }
 
+const sharedEncoder = new TextEncoder()
+
 export function TextList({
   items,
   isLoading = false,
@@ -30,21 +32,32 @@ export function TextList({
 }: TextListProps) {
   const [searchQuery, setSearchQuery] = useState("")
 
-  const totalBytes = items.reduce(
-    (acc, item) =>
-      acc + (new TextEncoder().encode(item.content).length || item.charCount || 0),
-    0
+  const totalBytes = useMemo(
+    () =>
+      items.reduce(
+        (acc, item) =>
+          acc + (sharedEncoder.encode(item.content).length || item.charCount || 0),
+        0
+      ),
+    [items]
   )
 
-  const filteredItems = items.filter((item) =>
-    item.content.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return items
+    return items.filter((item) => item.content.toLowerCase().includes(q))
+  }, [items, searchQuery])
 
-  const sortedItems = [...filteredItems].sort((a, b) => {
-    if (a.isPinned && !b.isPinned) return -1
-    if (!a.isPinned && b.isPinned) return 1
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  })
+  const sortedItems = useMemo(
+    () =>
+      [...filteredItems].sort((a, b) => {
+        if (a.isPinned && !b.isPinned) return -1
+        if (!a.isPinned && b.isPinned) return 1
+        if (b.createdAt === a.createdAt) return 0
+        return b.createdAt > a.createdAt ? 1 : -1
+      }),
+    [filteredItems]
+  )
 
   return (
     <div className="space-y-4">

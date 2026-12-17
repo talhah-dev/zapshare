@@ -22,6 +22,8 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className="h-full antialiased font-sans">
       <head>
         <meta name="color-scheme" content="light dark" />
+        <link rel="dns-prefetch" href="https://kevintngo.github.io" />
+        <link rel="preconnect" href="https://kevintngo.github.io" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
           href="https://kevintngo.github.io/looseleaf/fonts/kevin-sans.css"

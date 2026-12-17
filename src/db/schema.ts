@@ -22,7 +22,10 @@ export const textMessages = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("idx_text_messages_room_code").on(table.roomCode)]
+  (table) => [
+    index("idx_text_messages_room_code").on(table.roomCode),
+    index("idx_text_messages_room_created").on(table.roomCode, table.createdAt),
+  ]
 );
 
 export const sharedFiles = pgTable(
@@ -41,7 +44,10 @@ export const sharedFiles = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("idx_shared_files_room_code").on(table.roomCode)]
+  (table) => [
+    index("idx_shared_files_room_code").on(table.roomCode),
+    index("idx_shared_files_room_created").on(table.roomCode, table.createdAt),
+  ]
 );
 
 export type TextMessageRow = typeof textMessages.$inferSelect;

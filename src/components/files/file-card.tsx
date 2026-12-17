@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { memo, useState } from "react"
 import Image from "next/image"
 import { SharedFileItem } from "@/types/share"
 import { Paper } from "@/components/ui/paper"
@@ -42,7 +42,7 @@ async function imageBlobToPng(blob: Blob): Promise<Blob> {
   }
 }
 
-export function FileCard({ file, onDelete }: FileCardProps) {
+export const FileCard = memo(function FileCard({ file, onDelete }: FileCardProps) {
   const [copied, setCopied] = useState(false)
   const [isCopying, setIsCopying] = useState(false)
   const [imageError, setImageError] = useState(false)
@@ -250,4 +250,4 @@ export function FileCard({ file, onDelete }: FileCardProps) {
       </div>
     </Paper>
   )
-}
+})

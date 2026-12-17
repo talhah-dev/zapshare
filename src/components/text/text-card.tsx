@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { memo, useState } from "react"
 import { TextMessageItem } from "@/types/share"
 import { Paper } from "@/components/ui/paper"
 import { Button } from "@/components/ui/button"
@@ -16,7 +16,7 @@ interface TextCardProps {
   onTogglePin?: (id: string) => void
 }
 
-export function TextCard({ item, onDelete, onTogglePin }: TextCardProps) {
+export const TextCard = memo(function TextCard({ item, onDelete, onTogglePin }: TextCardProps) {
   const [copied, setCopied] = useState(false)
   const timeAgo = useTimeAgo(item.createdAt)
 
@@ -128,4 +128,4 @@ export function TextCard({ item, onDelete, onTogglePin }: TextCardProps) {
       )}
     </Paper>
   )
-}
+})

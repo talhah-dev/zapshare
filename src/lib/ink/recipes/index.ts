@@ -14,12 +14,16 @@ export const INK_LAYER_ORDER: readonly InkLayerName[] = [
   'rest', 'disabled', 'invalid', 'checked', 'indeterminate', 'open', 'busy', 'hover', 'pressed', 'focus',
 ]
 
+const INK_LAYER_RANK: Record<string, number> = Object.fromEntries(
+  INK_LAYER_ORDER.map((name, i) => [name, i])
+)
+
 export function orderLayers<T extends string>(names: readonly T[]): T[] {
-  const rank = (k: string) => {
-    const i = INK_LAYER_ORDER.indexOf(k as InkLayerName)
-    return i < 0 ? INK_LAYER_ORDER.length : i
-  }
-  return [...names].sort((a, b) => rank(a) - rank(b))
+  if (names.length <= 1) return [...names]
+  const fallback = INK_LAYER_ORDER.length
+  return [...names].sort(
+    (a, b) => (INK_LAYER_RANK[a] ?? fallback) - (INK_LAYER_RANK[b] ?? fallback)
+  )
 }
 
 export interface RecipeContext {
